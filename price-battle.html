@@ -7922,7 +7922,7 @@ function initApp(){
     });
   });
   // Auto-clear localStorage if app version has changed
-var APP_VERSION="13.11.2026-17:39";
+var APP_VERSION="04.12.2026-17:11";
   try{
     var storedVer=localStorage.getItem("apc_app_version");
     if(storedVer!==APP_VERSION){
@@ -7933,6 +7933,22 @@ var APP_VERSION="13.11.2026-17:39";
       localStorage.setItem("apc_app_version",APP_VERSION);
     }
   }catch(e){}
+  /* Final Japan Watch accessory price correction. */
+  var jpWatch={"Sport Band":7800,"Sport Loop":7800,"Nike Sport Band":7800,"Nike Sport Loop":7800,"Milanese Loop":16800,"Link Bracelet":59800,"Solo Loop":7800,"Braided Solo Loop":16800,"Magnetic Link":16800,"Modern Buckle":33800,"Alpine Loop":16800,"Trail Loop":16800,"Ocean Band":16800,"Titanium Milanese Loop":33800};
+  Object.keys(S.prices||{}).forEach(function(row){Object.keys(jpWatch).forEach(function(name){if(row==="Watch Acc - "+name)S.prices[row].JP=jpWatch[name];});});
+  /* Final Japan iPhone accessory price correction. */
+  var jpIphone={"iPhone Duo Folio":24800,"iPhone Duo Case":14800,"Wrist Strap":4980,"TechWoven":10800,"Silicone":8780,"Clear case":8780,"iPhone Air Bumper":7080,"Crossbody Strap":10800};
+  Object.keys(S.prices||{}).forEach(function(row){Object.keys(jpIphone).forEach(function(name){if(row.indexOf("iPhone Acc - ")===0&&row.indexOf(name)!==-1)S.prices[row].JP=jpIphone[name];});});
+  /* Final Japan Mac and iPad accessory corrections. */
+  var jpAcc={"Mac Acc - Magic Mouse White":10800,"Mac Acc - Magic Mouse Black":14800,"Mac Acc - Magic Trackpad White":18800,"Mac Acc - Magic Trackpad Black":21800,"Mac Acc - USB-C to USB":2980,"Mac Acc - Digital AV Multiport":10800,"Mac Acc - Magic Keyboard":14800,"Mac Acc - Magic Keyboard with Touch ID":21800,"Mac Acc - Magic Keyboard with Numeric":18800,"Mac Acc - Magic Keyboard with Numeric Touch ID White":25800,"Mac Acc - Magic Keyboard with Numeric Touch ID Black":27800,"iPad Acc - Smart Folio for iPad (A16)":14800,"iPad Acc - Smart Folio for iPad mini A20 Pro":14800,"iPad Acc - Smart Folio for iPad Pro 11”":14800,"iPad Acc - Smart Folio for iPad Pro 13”":19400,"iPad Acc - Smart Folio for iPad Air 11”":14800,"iPad Acc - Smart Folio for iPad Air 13”":19400,"iPad Acc - Apple Pencil Pro":23800,"iPad Acc - Apple Pencil USB-C":14800,"iPad Acc - Magic Keyboard iPad Pro 11”":54800,"iPad Acc - Magic Keyboard iPad Pro 13”":65800,"iPad Acc - Magic Keyboard iPad Air 11”":51400,"iPad Acc - Magic Keyboard iPad Air 13”":54800,"iPad Acc - Magic Keyboard Folio":46800};
+  Object.keys(jpAcc).forEach(function(row){if(CSV_PRICES[row])CSV_PRICES[row].JP=jpAcc[row];if(S.prices&&S.prices[row])S.prices[row].JP=jpAcc[row];});
+  var jpMagicBlack="https://www.apple.com/jp/shop/product/mxk83j/a/appleシリコン搭載macモデル用touch-id搭載magic-keyboardテンキー付きusb-c-日本語-ブラックキー";
+  DEFAULT_PRODUCT_LINKS.JP=DEFAULT_PRODUCT_LINKS.JP||{};
+  DEFAULT_PRODUCT_LINKS.JP["Mac Acc - Magic Keyboard with Numeric Touch ID Black"]=jpMagicBlack;
+  if(S.productLinks){S.productLinks.JP=S.productLinks.JP||{};S.productLinks.JP["Mac Acc - Magic Keyboard with Numeric Touch ID Black"]=jpMagicBlack;}
+  /* Final Japan AirPods, home, Beats, and AirTag corrections. */
+  var jpMore={"AirPods - AirPods 5":23800,"AirPods - AirPods 5 Wireless charge":27800,"AirPods - AirPods Pro 3":42800,"AirPods - AirPods Max 2":89800,"Apple TV - Apple TV 4K 4th Gen":49800,"HomePod - HomePod":59800,"HomePod - HomePod mini 2":24800,"Beats - Beats 360":59800,"Beats - Beats 360 Cushion":8900,"Beats - Powerbeats Pro 2":43800,"Beats - Powerbeats Fit":35800,"Beats - Studio Buds+":26800,"Beats - Solo Buds":13800,"Beats - Flex":10800,"Beats - Studio Pro":49800,"Beats - Solo 4":35800,"Beats - Beats Pill":26800,"AirTag - AirTag 1":5480,"AirTag - AirTag 4":18400};
+  Object.keys(jpMore).forEach(function(row){if(CSV_PRICES[row])CSV_PRICES[row].JP=jpMore[row];if(S.prices&&S.prices[row])S.prices[row].JP=jpMore[row];});
   buildDd();ensureDdBuilt();buildCatGrid();updateRateBar();buildAdminRates();
   initGbUI();initTradeValueUI();
   loadCustomProducts();loadHiddenProducts();tryFetchRates(false);
