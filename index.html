@@ -2078,6 +2078,8 @@ Object.keys(CSV_APPLECARE_PRICE_UPDATE).forEach(function(item){
 /* MAC OCTOBER 2026 CSV UPDATE END */
 /* CSV NAME SYNC START */
 const CSV_RENAME_ROWS={
+  "Mac - MacBook Pro 14” - M5 Pro 15C/1TB/24GB/70W":"Mac - MacBook Pro 14” - M5 Pro 15C/16C/1TB/24GB/70W",
+  "Mac - MacBook Pro 16” - M5 Pro 1TB/24GB/140W":"Mac - MacBook Pro 16” - M5 Pro 18C/20C/1TB/24GB/140W",
   "iPhone Acc - TechWoven case 18Pro/18Pro Max":"iPhone Acc - TechWoven 18 Pro/18 Pro Max/17 Pro/17 Pro Max",
   "iPhone Acc - Silicone case 16/16 Plus/17e/17/17Pro/17Pro Max":"iPhone Acc - Silicone 18 Pro/ 18 Pro Max/17 Pro Max/17 Pro/17/17e/16/16 Plus",
   "iPhone Acc - Clear case 16/16 Plus/17e/17/17Pro/17Pro Max/Air":"iPhone Acc - Clear case 18 Pro/ 18 Pro Max/17 Pro Max/17 Pro/17/17e/Air/16/16 Plus",
@@ -7958,7 +7960,28 @@ var APP_VERSION="04.12.2026-17:11";
   Object.keys(jpMore).forEach(function(row){if(CSV_PRICES[row])CSV_PRICES[row].JP=jpMore[row];if(S.prices&&S.prices[row])S.prices[row].JP=jpMore[row];});
   buildDd();ensureDdBuilt();buildCatGrid();updateRateBar();buildAdminRates();
   initGbUI();initTradeValueUI();
-  loadCustomProducts();loadHiddenProducts();tryFetchRates(false);
+  loadCustomProducts();
+  /* Match MacBook Pro configurations to the December master CSV. */
+  var masterMacBookProRows=["Mac - MacBook Pro 16” PROLED - M5 Pro 18C/20C/1TB/24GB/140W", "Mac - MacBook Pro 16” PROLED - M5 Pro 18C/20C/1TB/48GB/140W", "Mac - MacBook Pro 16” PROLED - M5 Max 18C/32C/2TB/36GB/140W", "Mac - MacBook Pro 16” PROLED - M5 Max 18C/40C/2TB/48GB/140W", "Mac - MacBook Pro 14” PROLED - M5 Pro 15C/16C/1TB/24GB/70W", "Mac - MacBook Pro 14” PROLED - M5 Pro 15C/16C/1TB/24GB/Nano/70W", "Mac - MacBook Pro 14” PROLED - M5 Pro 18C/20C/1TB/48GB/96W", "Mac - MacBook Pro 14” PROLED - M5 Max 18C/32C/2TB/36GB/96W", "Mac - MacBook Pro 14” - M6 1TB/16GB/70W", "Mac - MacBook Pro 14” - M6 1TB/16GB/Nano/70W", "Mac - MacBook Pro 14” - M6 1TB/24GB/70W", "Mac - MacBook Pro 14” - M6 1TB/32GB/70W", "Mac - MacBook Pro 14” - M5 Pro 15C/16C/1TB/24GB/70W", "Mac - MacBook Pro 14” - M5 Max 18C/32C/2TB/36GB/96W", "Mac - MacBook Pro 16” - M5 Pro 18C/20C/1TB/24GB/140W", "Mac - MacBook Pro 16” - M5 Max 18C/32C/2TB/36GB/140W"];
+  var masterMacBookProModels=["MacBook Pro 14”","MacBook Pro 16”","MacBook Pro 14” PROLED","MacBook Pro 16” PROLED"];
+  // Preserve locally saved prices under renamed master rows.
+  var macBookProRenames={"Mac - MacBook Pro 14” - M5 Pro 15C/1TB/24GB/70W": "Mac - MacBook Pro 14” - M5 Pro 15C/16C/1TB/24GB/70W", "Mac - MacBook Pro 16” - M5 Pro 1TB/24GB/140W": "Mac - MacBook Pro 16” - M5 Pro 18C/20C/1TB/24GB/140W"};
+  Object.keys(macBookProRenames).forEach(function(oldRow){
+    var newRow=macBookProRenames[oldRow];
+    if(S.prices&&S.prices[oldRow])S.prices[newRow]=Object.assign({},CSV_PRICES[newRow]||{},S.prices[oldRow],S.prices[newRow]||{});
+    else if(S.prices&&!S.prices[newRow]&&CSV_PRICES[newRow])S.prices[newRow]=Object.assign({},CSV_PRICES[newRow]);
+  });
+  masterMacBookProRows.forEach(function(row){
+    var parts=row.split(" - ");
+    ensureImportedProduct("Mac",parts[1],parts.slice(2).join(" - "),row);
+  });
+  masterMacBookProModels.forEach(function(model){
+    var group=MODEL_GROUPS.Mac&&MODEL_GROUPS.Mac[model];
+    if(!group)return;
+    group.specs=group.specs.filter(function(spec){return masterMacBookProRows.indexOf(spec.csvRow)!==-1;});
+    group.specs.sort(function(a,b){return masterMacBookProRows.indexOf(a.csvRow)-masterMacBookProRows.indexOf(b.csvRow);});
+  });
+  loadHiddenProducts();tryFetchRates(false);
   setInterval(function(){tryFetchRates(false);},30*60*1000);
   renderCart();
   updateRateBar();
